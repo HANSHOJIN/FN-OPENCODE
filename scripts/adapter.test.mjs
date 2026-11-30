@@ -19,12 +19,13 @@ test('anchor checks reject zero or multiple matches with role, path and count',(
 test('entry replacements preserve renamed function and factory bindings',()=>{
  const original=read(compatibility.entry)
  const text=original.toString()
- const origin=text.match(/function ([\w$]+)\(\)\{return location\.origin\}/)[1]
+ const [,origin,base]=text.match(/function ([\w$]+)\(\)\{return location\.origin\+([\w$]+)\}/)
  const draft=text.match(/draftStore:([\w$]+)\(\),version:/)[1]
  const keyboard=text.match(/function ([\w$]+)\(\)\{return ([\w$]+)\(\(\)=>\{let [\w$]+=window\.visualViewport/)
  const source=Buffer.from(text.replace('function '+origin+'()','function ServerOriginFixture()').replace('draftStore:'+draft+'()','draftStore:DraftFactoryFixture()').replace('function '+keyboard[1]+'()','function KeyboardFixture()'))
  const code=entry(source,{...compatibility,ui:approved(source,compatibility.ui)}).toString()
- assert.ok(code.includes('function ServerOriginFixture(){return location.origin+window.__FNOS_OPENCODE__.prefix}'))
+ assert.match(code,new RegExp('var '+base+'=[\\w$]+\\(window\\.__FNOS_OPENCODE__\\.prefix\\)'))
+ assert.ok(code.includes('function ServerOriginFixture(){return location.origin+'+base+'}'))
  assert.ok(code.includes('draftStore:DraftFactoryFixture(),version:window.__FNOS_OPENCODE__.displayVersion'))
  assert.match(code,/function KeyboardFixture\(\)\{return [\w$]+\(\(\)=>[\w$]+\(window\.__FNOS_OPENCODE__\.keyboardInsets\(\)\)\),null\}/)
  assert.throws(()=>entry(source,compatibility),error=>error.details.expectedSha256===compatibility.ui.sha256&&error.details.actualSize===source.length)

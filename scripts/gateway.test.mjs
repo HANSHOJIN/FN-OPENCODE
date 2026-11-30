@@ -32,8 +32,9 @@ test('gateway accepts only its declared prefix', () => {
 
 test('verified official UI supports fnOS routing, keyboard batching and truthful versions', () => {
   const code = patchUI(officialUI()).toString()
-  assert.ok(code.includes('base:window.__FNOS_OPENCODE__.prefix'))
-  assert.ok(code.includes('location.origin+window.__FNOS_OPENCODE__.prefix'))
+  const [,base] = code.match(/var ([\w$]+)=[\w$]+\(window\.__FNOS_OPENCODE__\.prefix\)/)
+  assert.ok(code.includes('return location.origin+'+base+'}'))
+  assert.ok(code.includes('"fnos-updates":!0'))
   assert.ok(code.includes('version:window.__FNOS_OPENCODE__.displayVersion'))
   assert.ok(code.includes('`'+COMPATIBILITY.web+'`'), 'Keep the actual upstream version')
   assert.ok(code.includes('window.__FNOS_OPENCODE__.keyboardInsets()'))
@@ -57,8 +58,7 @@ test('all native settings and router chunks retain their hash gates', () => {
       assert.ok(code.includes('value:`fnos-updates`'))
       assert.ok(code.includes('window.__FNOS_OPENCODE__.updatesPanel()'))
       for (const tab of ['extensions','projects','workspaces','providers']) assert.ok(code.includes('value:`'+tab+'`'))
-    } else if (item.role === 'settings-route') assert.ok(code.includes('"fnos-updates":!0'))
-    else if (item.role === 'projects') assert.ok(code.includes('window.__FNOS_OPENCODE__.projectIDs(e.scope(),e.store.usedProjectIDs[e.scope()])'))
+    } else if (item.role === 'projects') assert.ok(code.includes('window.__FNOS_OPENCODE__.projectIDs(e.scope(),e.store.usedProjectIDs[e.scope()])'))
     else if (item.role === 'connection') assert.match(code,/var [\w$]+=30e3,[\w$]+=1e3,[\w$]+=50/)
     else assert.match(code,/window\.__FNOS_OPENCODE__\.routeLocation\([\w$]+\(\)\.location\)/)
   }

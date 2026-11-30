@@ -1,42 +1,36 @@
 {
-  "package": "2.3.2-1",
-  "server": "2.3.2",
-  "web": "2.3.2",
-  "entry": "/_assets/index-BWsziAR3.js",
+  "package": "2.4.3-1",
+  "server": "2.4.3",
+  "web": "2.4.3",
+  "entry": "/_assets/index-DO0--x8B.js",
   "ui": {
-    "sha256": "83032cd047345cca9ac28ee787708613fbcfcededf6adef9da67b73785944f0b",
-    "size": 1028130
+    "sha256": "ee9016bcbfb93121019cfc0db62adbe2fdcdfded8301de325ccdfb0c7a6c76aa",
+    "size": 1592421
   },
   "settings": [
     {
-      "path": "/_assets/solid-B85sHMHe.js",
+      "path": "/_assets/solid-BbdLXR_i.js",
       "role": "connection",
-      "sha256": "e4617dc2a6496140b397c22b76c10da1b5df5d201b1b8eaddfa4d83218008a20",
-      "size": 44507
+      "sha256": "34e83857f8574ba7810731e412ea51fc7d6a8cac0ea4ced4e439af32cfac28fa",
+      "size": 48938
     },
     {
-      "path": "/_assets/shell-D_fdbe5y.js",
+      "path": "/_assets/shell-BDQGrGWs.js",
       "role": "settings",
-      "sha256": "4890fc94e67aeb925c75b2fb2ce42c3482e2337b706e49011a7c268bd736edda",
-      "size": 184485
+      "sha256": "f0237751c2984beedf9132b22ef007095bc6647ae098b0082fe4cd0d3713aa63",
+      "size": 192319
     },
     {
-      "path": "/_assets/host-apis-8lLoy7_Y.js",
-      "role": "settings-route",
-      "sha256": "204f97cc19002d205b2af4d02b69b6f3a158edf2796d9c61144882a03a634884",
-      "size": 81976
-    },
-    {
-      "path": "/_assets/current-BpUjPsAD.js",
+      "path": "/_assets/current-pI1oTbKy.js",
       "role": "router",
-      "sha256": "824ce5b61677a50916a3813fdeaa02a7d177655a277b5c21fd2d89835eec3430",
-      "size": 240070
+      "sha256": "59fca16b91799c2702e3c94ffd29e6c55049ed82c3e7e26178fce9bb081333c8",
+      "size": 244700
     },
     {
-      "path": "/_assets/health-CzJCu6-z.js",
+      "path": "/_assets/health-DZqv7dcr.js",
       "role": "projects",
-      "sha256": "05ab3e7d0ec3cf4b85c0d1634bf71c015f50880d4b6e1606785b759428f7dbcf",
-      "size": 15005
+      "sha256": "360418a804612ad42c7154936639e161b90fc26e4fb910376de8534e8a1c770c",
+      "size": 15042
     }
   ]
 }

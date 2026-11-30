@@ -31,10 +31,10 @@ export function entry(source, compatibility, requestedPath = compatibility.entry
   const context = {stage:'patchUI',role:'entry',path:requestedPath}
   let text = verified(source, compatibility.ui, context)
   const edit = (value, build, name) => {text = replaceAnchor(text,value,build,name,context)}
-  edit(/([\w$]+)\.router\?\?([\w$]+)\},root:([\w$]+)/,
-    (_,config,fallback,root) => `${config}.router??${fallback}},base:window.__FNOS_OPENCODE__.prefix,root:${root}`, 'router base')
-  edit(/function ([\w$]+)\(\)\{return location\.origin\}/,
-    (_,fn) => `function ${fn}(){return location.origin+window.__FNOS_OPENCODE__.prefix}`, 'server URL')
+  // Upstream shares one base path between its router and Web server URL.
+  const [,base] = one(text, /function [\w$]+\(\)\{return location\.origin\+([\w$]+)\}/, 'server URL base binding', context)
+  edit(new RegExp('var '+escape(base)+'=([\\w$]+)\\(`/`\\);function \\1\\('),
+    (_,normalize) => `var ${base}=${normalize}(window.__FNOS_OPENCODE__.prefix);function ${normalize}(`, 'Web base path')
   edit(/draftStore:([\w$]+)\(\),version:([\w$]+),openExternal/,
     (_,store) => `draftStore:${store}(),version:window.__FNOS_OPENCODE__.displayVersion,openExternal`, 'display version')
   edit(/connected:([\w$]+)\?\.sdk\.connection\.status\(\)===`connected`(?=,projectsReady:)/,
@@ -42,6 +42,10 @@ export function entry(source, compatibility, requestedPath = compatibility.entry
   edit(/if\(([\w$]+)\.server\.focusedContext\(\)\?\.sdk\.connection\.status\(\)===`connected`\)return`connected`/,
     (_,home) => `if(${home}.server.focusedContext()?.sdk.connection.status()===\`connected\`||window.__FNOS_OPENCODE__.readsEnabled(${home}.server.focusedContext()?.sdk))return\`connected\``, 'initial home session list')
   edit('navigator.serviceWorker.register(`/sw.js`)', 'Promise.resolve()', 'iframe service worker')
+  edit(/([\w$]+)=\{general:!0,appearance:!0/,
+    (_,routes) => `${routes}={"fnos-updates":!0,general:!0,appearance:!0`, 'program update route')
+  edit('projects:!0,workspaces:!0,providers:!0,models:!0,extensions:!0,servers:!0,experimental:!0,about:!0',
+    'providers:!0,models:!0,extensions:!0,about:!0', 'limit fnOS settings routes')
   // The approved hash and listener shape gate the callback body. Capture the
   // component and Solid hooks instead of depending on their minified names.
   edit(/function ([\w$]+)\(\)\{return ([\w$]+)\(\(\)=>\{let ([\w$]+)=window\.visualViewport;if\(!\3\)return;let ([\w$]+)=document\.documentElement,([\w$]+)=\(\)=>\{[\s\S]*?\};\5\(\),\3\.addEventListener\(`resize`,\5\),window\.addEventListener\(`resize`,\5\),document\.addEventListener\(`focusin`,\5\),document\.addEventListener\(`focusout`,\5\),([\w$]+)\(\(\)=>\{\3\.removeEventListener\(`resize`,\5\),window\.removeEventListener\(`resize`,\5\),document\.removeEventListener\(`focusin`,\5\),document\.removeEventListener\(`focusout`,\5\),\4\.style\.removeProperty\(`--safe-area-inset-bottom`\)\}\)\}\),null\}/,
@@ -77,11 +81,6 @@ export function resource(source, compatibility, requestedPath) {
   } else if (asset.role === 'projects') {
     edit(/([\w$]+)\.store\.usedProjectIDs\[\1\.scope\(\)\]\?\?\[\]/,
       (_,state) => `window.__FNOS_OPENCODE__.projectIDs(${state}.scope(),${state}.store.usedProjectIDs[${state}.scope()])`, 'recover historical and upgrade-selected projects')
-  } else if (asset.role === 'settings-route') {
-    edit(/([\w$]+)=\{general:!0,appearance:!0/,
-      (_,routes) => `${routes}={"fnos-updates":!0,general:!0,appearance:!0`, 'program update route')
-    edit('projects:!0,workspaces:!0,providers:!0,models:!0,extensions:!0,servers:!0,experimental:!0,about:!0',
-      'providers:!0,models:!0,extensions:!0,about:!0', 'limit fnOS settings routes')
   } else if (asset.role === 'settings') {
     // Resolve the About array and its icon from semantic labels, avoiding the
     // similarly shaped project group and stale references to icon object names.
@@ -90,8 +89,8 @@ export function resource(source, compatibility, requestedPath) {
       match => `{value:\`fnos-updates\`,icon:${about[2]}.about,label:\`程序更新\`},` + match, 'program update navigation')
     edit(/get groups\(\)\{return ([\w$]+)\(\)\}/,
       (_,groups) => `get groups(){return window.__FNOS_OPENCODE__.settingsGroups(${groups}())}`, 'limit fnOS settings navigation')
-    edit(/([\w$]+)\(([\w$]+)\.Content,\{value:`about`,class:`settings-panel settings-about`/,
-      (match,factory,tabs) => `${factory}(${tabs}.Content,{value:\`fnos-updates\`,class:\`settings-panel\`,get children(){return window.__FNOS_OPENCODE__.updatesPanel()}}),` + match, 'program update panel')
+    edit(/([\w$]+)\(([\w$]+),\{value:`about`,class:`settings-about`/,
+      (match,factory,panel) => `${factory}(${panel},{value:\`fnos-updates\`,get children(){return window.__FNOS_OPENCODE__.updatesPanel()}}),` + match, 'program update panel')
   } else throw problem('Unknown adapter resource role',context)
   return Buffer.from(text)
 }

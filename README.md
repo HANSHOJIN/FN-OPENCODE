@@ -19,6 +19,7 @@
 
 ## 本次更新
 
+- 测试版 **2.4.3-1** 将内核升级到 **OpenCode 2.4.3**，适配新版 Web 界面的会话入口和「程序更新」设置。上方下载链接指向已发布的 2.3.2-2。
 - 修复短时健康检查失败时，飞牛应用中心可能将仍在运行的 OpenCode 误判为异常退出的问题。启动时仍会检查服务是否就绪。
 
 ## 功能
@@ -144,7 +145,7 @@ python scripts/build.py
 也可以指定上游版本、架构和适配修订号：
 
 ```bash
-python scripts/build.py 2.3.2 x86_64 --revision 2
+python scripts/build.py 2.4.3 x86_64 --revision 1
 ```
 
 安装包检查需要 Bash；Windows 可使用 Git for Windows 提供的 Bash：
