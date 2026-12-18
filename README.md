@@ -6,29 +6,26 @@
 
 本项目将官方 OpenCode Web 服务适配为 fnOS 原生 FPK 应用，可从飞牛桌面直接打开，无需 Docker。由 **HANSHOJIN** 维护，与 OpenCode 官方团队无隶属关系。
 
-[直接下载 FPK 安装包](https://github.com/HANSHOJIN/FN-OPENCODE/releases/tag/v2.4.3-1) · [版本记录](https://github.com/HANSHOJIN/FN-OPENCODE/releases) · [问题反馈](https://github.com/HANSHOJIN/FN-OPENCODE/issues) · [OpenCode 上游](https://github.com/anomalyco/opencode)
+[直接下载 FPK 安装包](https://github.com/HANSHOJIN/FN-OPENCODE/releases/tag/v2.6.3-1) · [版本记录](https://github.com/HANSHOJIN/FN-OPENCODE/releases) · [问题反馈](https://github.com/HANSHOJIN/FN-OPENCODE/issues) · [OpenCode 上游](https://github.com/anomalyco/opencode)
 
-> 当前正式版为 [2.4.3-1](https://github.com/HANSHOJIN/FN-OPENCODE/releases/tag/v2.4.3-1)，内核为官方 OpenCode 2.4.3。
+> 当前正式版为 [2.6.3-1](https://github.com/HANSHOJIN/FN-OPENCODE/releases/tag/v2.6.3-1)，内核为官方 OpenCode 2.6.3。
 
 | 安装包 | 版本 | 下载 |
 | --- | --- | --- |
-| x86_64 | 2.4.3-1 | [FPK](https://github.com/HANSHOJIN/FN-OPENCODE/releases/download/v2.4.3-1/OpenCode-fnOS-2.4.3-1-x86_64.fpk) |
-| ARM64 | 2.4.3-1 | [FPK](https://github.com/HANSHOJIN/FN-OPENCODE/releases/download/v2.4.3-1/OpenCode-fnOS-2.4.3-1-arm64.fpk) |
+| x86_64 | 2.6.3-1 | [FPK](https://github.com/HANSHOJIN/FN-OPENCODE/releases/download/v2.6.3-1/OpenCode-fnOS-2.6.3-1-x86_64.fpk) |
+| ARM64 | 2.6.3-1 | [FPK](https://github.com/HANSHOJIN/FN-OPENCODE/releases/download/v2.6.3-1/OpenCode-fnOS-2.6.3-1-arm64.fpk) |
 
-![OpenCode 在飞牛 fnOS 中的运行界面（项目名称已替换为示例）](assets/opencode-fnos-screenshot-redacted.png)
+![旧版 OpenCode 在飞牛 fnOS 中的运行界面（项目名称已替换为示例）](assets/opencode-fnos-screenshot-redacted.png)
 
 ## 本次更新
 
-**2.6.3-1 测试版**引入 OpenCode 2.6.3 的 Rune Web 界面。飞牛入口继续使用管理员登录，「程序更新」移到飞牛窗口的入口。上方下载链接指向正式版 2.4.3-1。
-
-测试版的 Web 界面要求浏览器支持 WebAssembly JSPI。首次启动前会备份原会话数据库到应用数据目录的 `backups/before-2.6/opencode.db`。上游 SQLite 迁移只支持向前，回退 2.4.3 时须恢复升级前的数据库副本。[上游兼容性说明](https://github.com/anomalyco/opencode/releases/tag/v2.6.0)
-
-- 内核升级到 **OpenCode 2.4.3**，适配新版 Web 界面的会话入口和「程序更新」设置。[上游更新说明](https://github.com/anomalyco/opencode/releases/tag/v2.4.3)
-- x86_64 已验证从 2.3.2 覆盖升级后可继续使用原项目和会话。ARM64 已完成打包校验，待实机验证。
+- 内核升级到 OpenCode 2.6.3，适配上游 Rune Web 界面。飞牛入口继续使用管理员登录。「程序更新」可从飞牛窗口标题栏打开。[上游更新说明](https://github.com/anomalyco/opencode/releases/tag/v2.6.3)
+- 首次启动前会备份原会话数据库到应用数据目录的 `backups/before-2.6/opencode.db`。若需回退至 2.4.3，须恢复升级前的数据库副本。
+- x86_64 已验证覆盖升级后可继续使用原项目和会话。ARM64 已完成打包校验，待实机验证。
 
 ## 功能
 
-以下说明对应 `2.4.3-1`。
+下面涉及 OpenCode 设置的菜单位置可能随上游界面更新而变化。
 
 - **飞牛桌面集成**：桌面窗口、深浅色标题栏与紧凑布局，可从标题栏打开独立网页。
 - **AI 编程**：使用 OpenCode 的会话、项目、文件操作和终端功能。
@@ -43,6 +40,7 @@
 
 - 飞牛 fnOS，**x86_64** 或 **ARM64** 架构，请下载对应架构的安装包。旧版 ARM64 已由用户实机确认安装运行；新版本的 ARM64 实机运行情况仍需单独验证。
 - 使用飞牛管理员账号打开应用。
+- 2.6.3 的 Rune Web 界面要求浏览器或 WebView 支持 WebAssembly JSPI。[上游兼容性说明](https://github.com/anomalyco/opencode/releases/tag/v2.6.0)
 - NAS 能访问所选模型供应商；本地模型服务需提供 NAS 可访问的地址。
 
 安装时会按需安装飞牛运行时依赖：Node.js 22、Python 3.12、OpenJDK 21。应用另外提供 pnpm 和 Maven；需要 Git 的项目请确保 NAS 已安装 Git。
@@ -90,7 +88,7 @@
 
 从 `2.2.6-1` 起，应用内更新只跟随本项目的 [FN-OPENCODE 发布版本](https://github.com/HANSHOJIN/FN-OPENCODE/releases)。内核和飞牛适配随完整 FPK 一起更新。
 
-1. 打开 **设置 → 程序更新**，点击“检查 FN-OPENCODE 更新”。
+1. 点击飞牛窗口标题栏的 **程序更新**，再点“检查 FN-OPENCODE 更新”。独立网页入口可从页面右上角打开更新页。旧版可从 **设置 → 程序更新** 进入。
 2. 有新版本时，下载页面提供的对应架构 FPK。
 3. 回到飞牛应用中心，选择“手动安装”并选中下载的文件。
 
