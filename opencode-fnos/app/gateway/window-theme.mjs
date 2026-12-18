@@ -55,12 +55,12 @@ export function applyWindowTheme(child = window) {
       [${key}] .trim-ui__app-layout--header-title,
       [${key}] .trim-ui__app-layout--header [class*="app-layout-header-"] { color:var(--fnos-oc-text)!important; }
       [${key}] .trim-ui__app-layout--header-title { font-size:12px!important; }
-      [${key}] [data-fnos-opencode-standalone] {
+      [${key}] [data-fnos-opencode-standalone], [${key}] [data-fnos-opencode-updates] {
         display:inline-flex;align-items:center;align-self:center;height:28px;
         padding:0 8px;margin-right:4px;white-space:nowrap;flex-shrink:0;
         color:var(--fnos-oc-text);font:12px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:4px;
       }
-      [${key}] [data-fnos-opencode-standalone]:hover { background:var(--fnos-oc-hover); }
+      [${key}] [data-fnos-opencode-standalone]:hover, [${key}] [data-fnos-opencode-updates]:hover { background:var(--fnos-oc-hover); }
       [${key}] .app-layout-header-minimize:hover,
       [${key}] .app-layout-header-maximize:hover { background:var(--fnos-oc-hover)!important; }
     `
@@ -82,15 +82,27 @@ export function applyWindowTheme(child = window) {
     standalone.href = directURL
     standalone.title = '在独立网页打开 OpenCode（端口 ' + child.__FNOS_OPENCODE__.port + '）'
   }
+  let updates
+  if (child.__FNOS_OPENCODE__?.rune) {
+    updates = doc.createElement('a')
+    updates.setAttribute('data-fnos-opencode-updates', '')
+    updates.href = new URL(child.__FNOS_OPENCODE__.prefix + '/_fnos/program-updates', child.location.href).href
+    updates.target = frame.name || '_blank'
+    updates.rel = 'noopener'
+    updates.textContent = '程序更新'
+    for (const type of ['pointerdown','mousedown','touchstart','click','dblclick']) updates.addEventListener(type, event => event.stopPropagation())
+    if (standalone) standalone.before(updates)
+    else header.append(updates)
+  }
   const root = child.document.documentElement
   const media = child.matchMedia('(prefers-color-scheme: dark)')
   const sync = () => {
-    const scheme = root.getAttribute('data-color-scheme')
+    const scheme = root.getAttribute('data-color-scheme') || root.getAttribute('data-scheme')
     host.setAttribute(key, scheme === 'dark' || (scheme !== 'light' && media.matches) ? 'dark' : 'light')
   }
   sync()
   const observer = new child.MutationObserver(sync)
-  observer.observe(root, { attributes: true, attributeFilter: ['data-color-scheme'] })
+  observer.observe(root, { attributes: true, attributeFilter: ['data-color-scheme','data-scheme'] })
   media.addEventListener('change', sync)
   child.addEventListener('pagehide', () => {
     observer.disconnect()
@@ -99,6 +111,7 @@ export function applyWindowTheme(child = window) {
     body.removeAttribute('data-fnos-opencode-body')
     frame.removeAttribute('data-fnos-opencode-frame')
     standalone?.remove()
+    updates?.remove()
   }, { once: true })
   return true
 }

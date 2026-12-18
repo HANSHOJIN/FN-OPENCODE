@@ -19,12 +19,17 @@ from build import ROOT, fetch, digest
 
 def capture():
     compatibility = json.loads((ROOT / 'opencode-fnos/app/gateway/compatibility.json').read_text('utf-8'))
+    rune = '--rune' in sys.argv
+    if rune:
+        compatibility = compatibility['rune']
+        resources = [{'path': '/index.html'}, {'path': compatibility['entry'], 'sha256': compatibility['sha256']}]
+    else:
+        resources = [{'path': compatibility['entry'], **compatibility['ui']}, *compatibility['settings']]
     version = compatibility['server']
-    resources = [{'path': compatibility['entry'], **compatibility['ui']}, *compatibility['settings']]
-    output = ROOT / '.build/upstream-ui'
+    output = ROOT / ('.build/upstream-rune' if rune else '.build/upstream-ui')
     output.parent.mkdir(parents=True, exist_ok=True)
     if '--refresh' not in sys.argv and all((output / item['path'].lstrip('/')).is_file()
-           and digest(output / item['path'].lstrip('/')) == item['sha256'] for item in resources):
+           and ('sha256' not in item or digest(output / item['path'].lstrip('/')) == item['sha256']) for item in resources):
         print('Pinned Web resource cache verified.')
         return
     metadata = ROOT / 'downloads' / f'release-v{version}.json'
@@ -43,7 +48,7 @@ def capture():
         fetch(asset['browser_download_url'], archive)
     if 'sha256:' + digest(archive) != asset.get('digest'):
         raise ValueError('Official executable archive digest mismatch')
-    with tempfile.TemporaryDirectory(prefix='capture-ui-', dir=ROOT / '.build') as folder:
+    with tempfile.TemporaryDirectory(prefix='capture-ui-', dir=ROOT / '.build', ignore_cleanup_errors=system == 'windows') as folder:
         folder = Path(folder)
         binary = folder / ('opencode.exe' if system == 'windows' else 'opencode')
         if system == 'windows':
@@ -85,9 +90,10 @@ def capture():
                 else:
                     raise RuntimeError('Official capture process startup timed out')
                 for item in resources:
-                    with urllib.request.urlopen(f'http://127.0.0.1:{port}' + item['path'], timeout=20) as response:
+                    route = '/' if item['path'] == '/index.html' else item['path']
+                    with urllib.request.urlopen(f'http://127.0.0.1:{port}' + route, timeout=20) as response:
                         data = response.read(8 * 1024 * 1024 + 1)
-                    if hashlib.sha256(data).hexdigest() != item['sha256']:
+                    if 'sha256' in item and hashlib.sha256(data).hexdigest() != item['sha256']:
                         raise ValueError('Official Web resource differs: ' + item['path'])
                     target = output / item['path'].lstrip('/'); target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(data)
             finally:

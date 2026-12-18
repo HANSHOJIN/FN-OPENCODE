@@ -5,9 +5,12 @@ import json
 import os
 from pathlib import Path
 import signal
+import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
+from contextlib import closing
 import package_updates
 
 
@@ -79,8 +82,34 @@ class Runtime:
         self.logs.clear()
 
 
+    def backup_before_rune_migration(self):
+        marker = self.root / 'rune-migration-backup-complete'
+        if marker.exists():
+            return
+        database = self.var / 'data/opencode/opencode.db'
+        if database.is_file():
+            destination = self.var / 'backups' / 'before-2.6' / 'opencode.db'
+            destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            if not destination.exists():
+                with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
+                    staged = Path(folder) / destination.name
+                    with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True)) as source:
+                        with closing(sqlite3.connect(staged)) as backup:
+                            source.backup(backup)
+                            if backup.execute('PRAGMA quick_check(1)').fetchone() != ('ok',):
+                                raise ValueError('升级前的 OpenCode 会话备份校验失败。')
+                    os.link(staged, destination)
+            with closing(sqlite3.connect(destination.as_uri() + '?mode=ro', uri=True)) as backup:
+                if backup.execute('PRAGMA quick_check(1)').fetchone() != ('ok',):
+                    raise ValueError('OpenCode 会话备份不可读，已暂停升级。')
+        marker.touch(exist_ok=True)
+
     def start(self):
         self.settings()
+        compatibility = json.loads((self.app / 'gateway/compatibility.json').read_text(encoding='utf8'))
+        rune = compatibility.get('rune')
+        if rune and (self.package == 'unknown' or self.package.startswith(rune['server'] + '-')):
+            self.backup_before_rune_migration()
         self.spawn('opencode', [str(self.binary()), 'serve', '--hostname', '0.0.0.0', '--port', str(self.port)], {**os.environ, **self.credentials}, Path(os.environ['FNOS_WORKSPACE']))
         self.spawn('gateway', ['node', str(self.app / 'gateway/server.mjs')], {**os.environ, 'FNOS_SERVER_PID': str(os.getpid())})
         deadline = time.monotonic() + 40

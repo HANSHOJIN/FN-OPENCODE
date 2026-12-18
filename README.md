@@ -19,6 +19,10 @@
 
 ## 本次更新
 
+**2.6.3-1 测试版**引入 OpenCode 2.6.3 的 Rune Web 界面。飞牛入口继续使用管理员登录，「程序更新」移到飞牛窗口的入口。上方下载链接指向正式版 2.4.3-1。
+
+测试版的 Web 界面要求浏览器支持 WebAssembly JSPI。首次启动前会备份原会话数据库到应用数据目录的 `backups/before-2.6/opencode.db`。上游 SQLite 迁移只支持向前，回退 2.4.3 时须恢复升级前的数据库副本。[上游兼容性说明](https://github.com/anomalyco/opencode/releases/tag/v2.6.0)
+
 - 内核升级到 **OpenCode 2.4.3**，适配新版 Web 界面的会话入口和「程序更新」设置。[上游更新说明](https://github.com/anomalyco/opencode/releases/tag/v2.4.3)
 - x86_64 已验证从 2.3.2 覆盖升级后可继续使用原项目和会话。ARM64 已完成打包校验，待实机验证。
 
@@ -145,7 +149,7 @@ python scripts/build.py
 也可以指定上游版本、架构和适配修订号：
 
 ```bash
-python scripts/build.py 2.4.3 x86_64 --revision 1
+python scripts/build.py 2.6.3 x86_64 --revision 1
 ```
 
 安装包检查需要 Bash；Windows 可使用 Git for Windows 提供的 Bash：

@@ -6,7 +6,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import vm from 'node:vm'
 import { attachmentDigest } from '../opencode-fnos/app/gateway/attachment-digest.mjs'
-import { createGateway, adaptHTML, patchUI, patchSettings, stripPrefix, PREFIX, UI_SHA256, COMPATIBILITY } from '../opencode-fnos/app/gateway/server.mjs'
+import { createGateway, adaptHTML, adaptRuneHTML, patchUI, patchSettings, stripPrefix, PREFIX, UI_SHA256, COMPATIBILITY } from '../opencode-fnos/app/gateway/server.mjs'
 
 const fixtureRoot = new URL('../.build/upstream-ui', import.meta.url)
 function officialUI() {
@@ -28,6 +28,39 @@ test('gateway accepts only its declared prefix', () => {
   assert.equal(stripPrefix(PREFIX + '/global/event?x=1'), '/global/event?x=1')
   assert.equal(stripPrefix('/app/opencode-fnos-other/'), null)
   assert.equal(stripPrefix(PREFIX + '/../private'), null)
+})
+
+test('Rune serves relative resources under the fnOS prefix without dropping asset validators', async t => {
+  const listen = async server => {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+    t.after(() => { server.closeAllConnections(); server.close() })
+    return server.address().port
+  }
+  const html = '<script type="module" src="boot.js?v=123"></script>'
+  assert.throws(() => adaptRuneHTML('<html>missing boot module</html>'), /boot module/)
+  const upstream = await listen(http.createServer((req, res) => {
+    if (req.url === '/app_bg.wasm') {
+      assert.equal(req.headers['if-none-match'], '"asset"')
+      res.writeHead(304, {ETag:'"asset"', 'Cache-Control':'no-cache'})
+      res.end()
+    } else {
+      res.writeHead(200, {'Content-Type':'text/html'})
+      res.end(html)
+    }
+  }))
+  const port = await listen(createGateway({port:upstream, username:'opencode', password:'fixture', rune:true}))
+  const base = 'http://127.0.0.1:' + port + PREFIX
+  const headers = {'X-Trim-Userid':'1000','X-Trim-Isadmin':'true'}
+  assert.equal((await fetch(base + '/')).status, 403)
+  const redirect = await fetch(base + '?session=ses_fixture', {headers, redirect:'manual'})
+  assert.equal(redirect.status, 308)
+  assert.equal(redirect.headers.get('location'), PREFIX + '/?session=ses_fixture')
+  const page = await (await fetch(base + '/', {headers})).text()
+  assert.ok(page.includes(`src="${PREFIX}/_fnos/bootstrap.js"`))
+  assert.ok(page.includes('src="boot.js?v=123"'))
+  const asset = await fetch(base + '/app_bg.wasm', {headers:{...headers, 'If-None-Match':'"asset"'}})
+  assert.equal(asset.status, 304)
+  assert.equal(asset.headers.get('etag'), '"asset"')
 })
 
 test('verified official UI supports fnOS routing, keyboard batching and truthful versions', () => {

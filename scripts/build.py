@@ -93,20 +93,22 @@ def validate_fpk(path):
 
 def build():
     ap = argparse.ArgumentParser()
-    ap.add_argument('version', nargs='?', default='2.4.3')
+    ap.add_argument('version', nargs='?', default='2.6.3')
     ap.add_argument('arch', nargs='?', choices=['x86_64', 'arm64'], default='x86_64')
     ap.add_argument('--revision', type=int, default=1)
     args = ap.parse_args()
     if not re.fullmatch(r'\d+\.\d+\.\d+', args.version) or args.revision < 1:
         ap.error('Use a stable numeric version and a positive revision')
     reviewed = json.loads((ROOT / 'opencode-fnos/app/gateway/compatibility.json').read_text('utf-8'))
-    if args.version != reviewed['server']:
+    rune = args.version == reviewed['rune']['server']
+    if not rune and args.version != reviewed['server']:
         raise RuntimeError('Build version does not match the reviewed gateway adapter')
     node = shutil.which('node')
     if not node:
         raise RuntimeError('Node.js is required for the mandatory adapter preflight')
-    subprocess.run([sys.executable, str(ROOT / 'scripts/capture-ui.py')], cwd=ROOT, check=True)
-    adapter_check = subprocess.run([node, str(ROOT / 'scripts/check-adapter.mjs')], cwd=ROOT, capture_output=True, text=True)
+    adapter_options = ['--rune'] if rune else []
+    subprocess.run([sys.executable, str(ROOT / 'scripts/capture-ui.py'), *adapter_options], cwd=ROOT, check=True)
+    adapter_check = subprocess.run([node, str(ROOT / 'scripts/check-adapter.mjs'), *adapter_options], cwd=ROOT, capture_output=True, text=True)
     if adapter_check.returncode:
         raise RuntimeError(adapter_check.stderr.strip() or 'Adapter preflight failed')
     adapter_report = json.loads(adapter_check.stdout)

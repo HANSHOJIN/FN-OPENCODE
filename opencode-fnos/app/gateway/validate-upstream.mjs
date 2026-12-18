@@ -1,6 +1,7 @@
 import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 import path from 'node:path'
-import {adaptHTML, patchUI, patchSettings, COMPATIBILITY} from './server.mjs'
+import {adaptHTML, adaptRuneHTML, patchUI, patchSettings, COMPATIBILITY} from './server.mjs'
 
 export async function verifyEventResponse(response) {
   if (!response.ok || !String(response.headers.get('content-type')).includes('text/event-stream') || !response.body) throw new Error('Candidate event stream incompatible')
@@ -60,11 +61,20 @@ export async function validate(port, etc, version) {
   if(denied.status!==401)throw new Error('Candidate no longer enforces Web authentication')
   console.error('Preflight: authentication verified')
   stage='html'
-  const html=adaptHTML((await get('/')).toString())
-  stage='patchUI'
-  patchUI(await get(html.entry), html.entry)
-  stage='patchSettings'
-  for (const item of COMPATIBILITY.settings) patchSettings(await get(item.path), item.path)
+  const page=(await get('/')).toString()
+  const rune=COMPATIBILITY.rune?.server===version
+  if(rune){
+    adaptRuneHTML(page)
+    stage='rune'
+    const boot=await get(COMPATIBILITY.rune.entry)
+    if(createHash('sha256').update(boot).digest('hex')!==COMPATIBILITY.rune.sha256) throw new Error('Candidate Rune boot module differs')
+  }else{
+    const html=adaptHTML(page)
+    stage='patchUI'
+    patchUI(await get(html.entry), html.entry)
+    stage='patchSettings'
+    for (const item of COMPATIBILITY.settings) patchSettings(await get(item.path), item.path)
+  }
   stage='configuration'
   const config=JSON.parse((await get('/api/config')).toString())
   if (!Array.isArray(config)) throw new Error('Candidate configuration incompatible')

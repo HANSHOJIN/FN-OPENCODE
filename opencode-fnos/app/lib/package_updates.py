@@ -26,6 +26,10 @@ def architecture():
 
 def status():
     compatibility = json.loads((Path(os.environ['TRIM_APPDEST']) / 'gateway/compatibility.json').read_text(encoding='utf8'))
+    package = os.environ.get('TRIM_APPVER')
+    rune = compatibility.get('rune')
+    if rune and (not package or package.startswith(rune['server'] + '-')):
+        compatibility = rune
     return {'source': REPOSITORY, 'package': os.environ.get('TRIM_APPVER') or compatibility['package'],
             'current': compatibility['server'], 'architecture': architecture(), 'mode': 'fpk',
             'releasesURL': RELEASES, 'message': '请下载 FN-OPENCODE 安装包，在飞牛应用中心手动安装。'}
