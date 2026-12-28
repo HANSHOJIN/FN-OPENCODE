@@ -1,10 +1,10 @@
 {
   "rune": {
-    "package": "2.6.3-1",
-    "server": "2.6.3",
-    "web": "2.6.3",
+    "package": "2.6.7-1",
+    "server": "2.6.7",
+    "web": "2.6.7",
     "entry": "/boot.js",
-    "sha256": "806318a2c115b09529d1cd32f7809e81c18134773ef45c5aff424d4f1f2ec20c"
+    "sha256": "398e4a44899fa43007cf77645838bc437da7e38132e5feee864cbe13fb75a9d6"
   },
   "package": "2.4.3-1",
   "server": "2.4.3",
